@@ -1,0 +1,21 @@
+{
+  "name": "clash2sfa",
+  "version": "0.1.0",
+  "description": "Self-hosted Clash/Mihomo YAML to sing-box (1.14+) JSON subscription converter with Tailscale & MagicDNS injection and built-in QR Web UI",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "bin": {
+    "clash2sfa": "./src/server.mjs"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "uqr": "^0.1.3",
+    "yaml": "^2.7.0"
+  }
+}

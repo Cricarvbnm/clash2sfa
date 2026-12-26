@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>clash2sfa</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('clash2sfa-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.dataset.theme = t;
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="tool-page">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span data-i18n="brand">Clash → SFA Converter</span>
+      </span>
+    </div>
+    <div class="topbar-right">
+      <button id="lang-toggle" type="button" class="text-btn" title="Switch language" aria-label="Switch language">中文</button>
+      <button id="theme-toggle" type="button" class="icon-btn" title="Toggle dark / light theme" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <main class="tool-main">
+    <section class="tool-panel">
+      <div class="tool-head">
+        <h1 data-i18n="title">Clash → SFA Subscription Converter</h1>
+        <span class="badge" data-i18n="badge">Self-hosted · Local QR</span>
+      </div>
+
+      <p class="tool-desc" data-i18n="desc">
+        Converts Clash/Mihomo YAML subscriptions into sing-box 1.14+ JSON with optional Tailscale and MagicDNS injection. URL encoding and QR code rendering happen entirely in your browser.
+      </p>
+
+      <input
+        id="c2s-url"
+        class="tool-input"
+        type="url"
+        data-i18n-placeholder="urlPlaceholder"
+        placeholder="Paste Clash subscription URL (http:// or https://)..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+
+      <div class="tool-opts">
+        <label>
+          <input id="c2s-ts" type="checkbox" checked />
+          <span data-i18n="optTs">Inject Tailscale (ts=1)</span>
+        </label>
+        <label>
+          <input id="c2s-refresh" type="checkbox" />
+          <span data-i18n="optRefresh">Force refresh cache (refresh=1)</span>
+        </label>
+        <label>
+          <input id="c2s-scheme" type="checkbox" checked />
+          <span data-i18n="optScheme">SFA import scheme (sing-box://)</span>
+        </label>
+        <input
+          id="c2s-name"
+          class="tool-input tool-input-sm"
+          type="text"
+          data-i18n-placeholder="namePlaceholder"
+          placeholder="Profile name (optional)"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div id="c2s-out" class="tool-output empty" data-i18n="outputEmpty">
+        Paste an http:// or https:// URL to generate the converted endpoint
+      </div>
+
+      <div class="tool-actions">
+        <button id="c2s-copy" type="button" class="btn-primary" disabled data-i18n="copyBtn">Copy SFA URL</button>
+        <button id="c2s-qr-btn" type="button" class="btn-primary" disabled data-i18n="qrShow">Show QR Code</button>
+        <a id="c2s-open" class="btn-primary disabled" href="#" target="_blank" rel="noopener noreferrer" data-i18n="previewBtn">Preview JSON</a>
+      </div>
+
+      <div id="c2s-qr-box" class="tool-qr">
+        <div id="c2s-qr-svg" class="tool-qr-svg"></div>
+        <div class="tool-qr-meta">
+          <strong id="c2s-qr-title"></strong>
+          <span id="c2s-qr-info"></span>
+          <span data-i18n="qrHint">In SFA, open Profiles → + → Scan QR Code.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>

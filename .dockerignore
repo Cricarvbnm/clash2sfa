@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+result
+result-*
+test
+flake.nix
+flake.lock
+*.md
+.DS_Store
