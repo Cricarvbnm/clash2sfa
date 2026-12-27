@@ -10,6 +10,9 @@ const GEOIP_SRS_BASE =
   "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip";
 const DEFAULT_URLTEST_URL = "https://www.gstatic.com/generate_204";
 const DEFAULT_URLTEST_INTERVAL_SEC = 180;
+// Own minimum idle_timeout floor so emitted interval always pairs with an explicit idle_timeout,
+// decoupling generated profiles from sing-box's internal default.
+const MIN_URLTEST_IDLE_TIMEOUT_SEC = 1800;
 const DEFAULT_URLTEST_TOLERANCE = 50;
 
 const BATCHABLE_KEYS = {
@@ -427,15 +430,22 @@ export function convertConfig(clash, options = {}) {
       if (g.url && String(g.url) !== DEFAULT_URLTEST_URL) {
         item.url = String(g.url);
       }
-      if (
-        typeof g.interval === "number" &&
-        g.interval > 0 &&
-        Math.trunc(g.interval) !== DEFAULT_URLTEST_INTERVAL_SEC
-      ) {
-        item.interval = `${Math.trunc(g.interval)}s`;
+      const rawInterval =
+        typeof g.interval === "number"
+          ? g.interval
+          : typeof g.interval === "string" && /^\s*\d+(?:\.\d+)?\s*$/.test(g.interval)
+            ? Number(g.interval)
+            : NaN;
+      if (Number.isFinite(rawInterval)) {
+        const intervalSec = Math.trunc(rawInterval);
+        if (intervalSec > 0 && intervalSec !== DEFAULT_URLTEST_INTERVAL_SEC) {
+          item.interval = `${intervalSec}s`;
+          item.idle_timeout = `${Math.max(intervalSec, MIN_URLTEST_IDLE_TIMEOUT_SEC)}s`;
+        }
       }
       if (
         typeof g.tolerance === "number" &&
+        Number.isFinite(g.tolerance) &&
         g.tolerance >= 0 &&
         Math.trunc(g.tolerance) !== DEFAULT_URLTEST_TOLERANCE
       ) {

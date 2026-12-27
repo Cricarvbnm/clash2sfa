@@ -253,6 +253,7 @@ rules:
     assert.equal(autoGroup.type, "urltest");
     assert.deepEqual(autoGroup.outbounds, ["HK-1", "US-1"]);
     assert.equal(autoGroup.interval, "300s");
+    assert.equal(autoGroup.idle_timeout, "1800s");
     assert.equal(autoGroup.tolerance, 100);
 
     // Adjacent DOMAIN rules targeting DIRECT should batch together.
@@ -326,6 +327,62 @@ rules:
       { rule_set: ["geosite-gfw"], server: "proxy-dns" },
     ]);
     assert.equal(cfg.route.final, "DIRECT");
+  });
+
+  it("always pairs urltest/fallback interval with idle_timeout using a 1800s floor and handles invalid intervals", () => {
+    const cfg = convertConfig(
+      {
+        proxies: [
+          {
+            name: "n1",
+            type: "ss",
+            server: "s.example.com",
+            port: 8388,
+            cipher: "aes-256-gcm",
+            password: "pw",
+          },
+        ],
+        "proxy-groups": [
+          { name: "short-30", type: "url-test", proxies: ["n1"], interval: 30 },
+          { name: "auto-86400", type: "url-test", proxies: ["n1"], interval: 86400 },
+          { name: "fb-7200", type: "fallback", proxies: ["n1"], interval: 7200 },
+          { name: "eq-1800", type: "url-test", proxies: ["n1"], interval: 1800 },
+          { name: "gt-1801", type: "url-test", proxies: ["n1"], interval: 1801 },
+          { name: "str-3600", type: "url-test", proxies: ["n1"], interval: "3600" },
+          { name: "def-180", type: "url-test", proxies: ["n1"], interval: 180 },
+          { name: "frac-05", type: "url-test", proxies: ["n1"], interval: 0.5 },
+          { name: "zero", type: "url-test", proxies: ["n1"], interval: 0 },
+          { name: "neg", type: "url-test", proxies: ["n1"], interval: -10 },
+          { name: "inf", type: "url-test", proxies: ["n1"], interval: Number.POSITIVE_INFINITY },
+        ],
+      },
+      { tsEnabled: false },
+    );
+
+    const byTag = (tag) => cfg.outbounds.find((o) => o.tag === tag);
+
+    assert.equal(byTag("short-30").interval, "30s");
+    assert.equal(byTag("short-30").idle_timeout, "1800s");
+
+    assert.equal(byTag("auto-86400").interval, "86400s");
+    assert.equal(byTag("auto-86400").idle_timeout, "86400s");
+
+    assert.equal(byTag("fb-7200").interval, "7200s");
+    assert.equal(byTag("fb-7200").idle_timeout, "7200s");
+
+    assert.equal(byTag("eq-1800").interval, "1800s");
+    assert.equal(byTag("eq-1800").idle_timeout, "1800s");
+
+    assert.equal(byTag("gt-1801").interval, "1801s");
+    assert.equal(byTag("gt-1801").idle_timeout, "1801s");
+
+    assert.equal(byTag("str-3600").interval, "3600s");
+    assert.equal(byTag("str-3600").idle_timeout, "3600s");
+
+    for (const tag of ["def-180", "frac-05", "zero", "neg", "inf"]) {
+      assert.equal(byTag(tag).interval, undefined, tag);
+      assert.equal(byTag(tag).idle_timeout, undefined, tag);
+    }
   });
 
   it("throws on non-mapping YAML", () => {
